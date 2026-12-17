@@ -2,6 +2,9 @@
 
 #include <gtest/gtest.h>
 
+// Tests sit inside the namespace they test, so names need no icefall:: prefix.
+namespace icefall {
+
 TEST(LocalPosition, DefaultsToOrigin) {
     const LocalPosition position;
     EXPECT_EQ(position.east_m, 0.0);
@@ -47,3 +50,5 @@ TEST(LocalPosition, HorizontalDistanceInThePlane) {
     const LocalPosition b{3.0, 4.0, 0.0};
     EXPECT_DOUBLE_EQ(horizontalDistance_m(a, b), 5.0);
 }
+
+}  // namespace icefall

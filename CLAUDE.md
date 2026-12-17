@@ -37,6 +37,8 @@ JSON mission logs, or anything else from later steps.
 ## Code rules
 - Use only: structs, classes, simple interfaces, const, references, std::vector,
   std::optional, and unique_ptr only if truly needed.
+- All engine code lives in `namespace icefall` (decision D13). Never `using namespace`
+  in a header.
 - Do not use: custom templates, macros, threads, global variables, raw new/delete,
   or inheritance beyond the two interfaces.
 - GoogleTest is the only third-party library.

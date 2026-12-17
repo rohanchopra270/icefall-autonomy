@@ -209,3 +209,23 @@ be compiled twice, and the two lists could drift apart.
 **Downside:** One more CMake target to understand.
 
 **In my words:**
+
+---
+
+## D13. All engine code lives in `namespace icefall`
+
+**Decision:** Every type and function in the engine is declared inside
+`namespace icefall { ... }`, and so are the tests.
+
+**Why:** Step 5 adds MAVSDK, and the step 1–2 names (`distance_m`, `IVehicle`,
+`Config`) are generic. A namespace keeps our names separate from any library's, the way
+a Java package or C# namespace does. Adding it now changes three files; adding it later
+would change all of them.
+
+**Alternative rejected:** No namespace, with a prefix on each name (`IcefallConfig`).
+Longer names everywhere, and it only works if every library is just as careful.
+
+**Downside:** Code outside the namespace (`main.cpp`) must write `icefall::Config` or
+add a `using` line.
+
+**In my words:**
