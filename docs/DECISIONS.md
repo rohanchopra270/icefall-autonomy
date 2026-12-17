@@ -263,3 +263,40 @@ code holding the config could "cheat".
 **Downside:** `main` and tests set up the beacon position themselves.
 
 **In my words:**
+
+---
+
+## D16. On the last step the drone lands exactly on the waypoint, then holds
+
+**Decision:** If the remaining distance is no more than one step's travel, `step()` puts
+the drone exactly on the target and clears the target.
+
+**Why:** Without this the drone would step past the waypoint and then wobble back and
+forth around it, and "has it arrived?" would need a tolerance. Clearing the target means
+an arrived drone stays still until it is given a new command.
+
+**Alternative rejected:** Always moving a full `speed_mps * dt_s` and checking arrival
+within a tolerance. More like a real drone, but it overshoots by up to one step, and
+tests could only say "roughly there".
+
+**Downside:** The last step is shorter than the others, so the drone seems to slow down
+for one tick. A real drone does arrive within a tolerance; step 5 must allow for that.
+
+**In my words:**
+
+---
+
+## D17. The drone's target is a `std::optional<LocalPosition>`
+
+**Decision:** `target_` is empty while holding and holds a position while flying.
+
+**Why:** One member says both "is there a target?" and "where is it?", so the two can
+never disagree.
+
+**Alternative rejected:** A `bool has_target_` plus a `LocalPosition target_`. Two fields
+that must be kept in step by hand, and the position is meaningless while the bool is false.
+
+**Downside:** Reading the target needs `*target_`, which is undefined if it is empty, so
+every read must check first (as `step()` does).
+
+**In my words:**
