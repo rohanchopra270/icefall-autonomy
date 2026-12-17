@@ -1,0 +1,22 @@
+name: CI
+
+# Every push to any branch, so a broken piece is caught before it is merged.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    # Pinned to the same Ubuntu as the devcontainer, so CI and Codespaces agree.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

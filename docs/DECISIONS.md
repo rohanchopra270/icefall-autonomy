@@ -1,0 +1,175 @@
+# Decisions
+
+One entry per decision. "In my words" is for Rohan to fill in.
+
+---
+
+## D1. CMake with GoogleTest fetched at a pinned version
+
+**Decision:** CMake downloads GoogleTest v1.15.2 at configure time with `FetchContent`.
+
+**Why:** Works the same in Codespaces, CI and any Linux machine with no install step,
+and every build uses exactly the same GoogleTest version.
+
+**Alternative rejected:** Installing `libgtest-dev` with apt. The version then depends
+on the machine's Ubuntu release, and each environment needs an extra setup step.
+
+**Downside:** The first configure needs internet and takes longer.
+
+**In my words:**
+
+---
+
+## D2. AddressSanitizer on for the whole build by default
+
+**Decision:** Option `ICEFALL_ENABLE_ASAN` (default ON) adds `-fsanitize=address` to every
+target, GoogleTest included.
+
+**Why:** Tests catch memory bugs (out-of-bounds, use-after-free) on every run without
+anyone remembering a flag. Instrumenting everything avoids false alarms from mixing
+instrumented and uninstrumented code.
+
+**Alternative rejected:** Sanitizer only on the test executable. The library code it
+tests would then not be checked.
+
+**Downside:** Slower, bigger binaries, and the simulator also runs under ASan.
+Turn it off with `-DICEFALL_ENABLE_ASAN=OFF`.
+
+**In my words:**
+
+---
+
+## D3. Warnings as errors only on our own targets
+
+**Decision:** `-Wall -Wextra -Werror` is set per target, not globally.
+
+**Why:** Our code must be warning-free, but a new compiler warning inside GoogleTest
+should not break our build.
+
+**Alternative rejected:** Global `add_compile_options(-Werror)`. It would also apply to
+third-party code we do not control.
+
+**Downside:** Each new target must remember to add the warning flags.
+
+**In my words:**
+
+---
+
+## D4. `main` drives time; the mission is updated once per tick
+
+**Decision:** Only `SimpleDrone` has `step(dt_s)`. Each tick, `main` calls
+`drone.step(dt_s)` and then `mission.update()`.
+
+**Why:** A real drone (ArduPilot through MAVSDK, step 5) moves on its own clock;
+the mission only gives commands and checks progress. Keeping `step()` out of `IVehicle`
+means a real drone can replace `SimpleDrone` with no change to the mission.
+
+**Alternative rejected:** Adding `step(dt_s)` to `IVehicle` so the mission runs the
+whole loop itself. Simpler now, but it puts simulation time into the interface a real
+drone would also have to implement.
+
+**Downside:** Whoever runs the mission (main, tests) must write the tick loop.
+
+**In my words:**
+
+---
+
+## D5. `VehicleState` holds only the position for now
+
+**Decision:** `VehicleState { LocalPosition position; }`. No battery or link fields yet.
+
+**Why:** Battery and link logic are out of scope until step 3. Keeping the struct means
+`state()` already has the shape the spec describes, so adding fields later does not
+change any callers.
+
+**Alternative rejected:** Adding `battery_pct` and `link_ok` now with fixed values.
+Fields nothing reads are hard to justify and can be mistaken for working features.
+
+**Downside:** Step 3 must add fields and the logic that uses them.
+
+**In my words:**
+
+---
+
+## D6. `BeaconReading` has no bearing yet
+
+**Decision:** `BeaconReading { double strength; }`, without the spec's `bearing_deg`.
+
+**Why:** A sweep that remembers the strongest signal needs only strength. A bearing
+needs an antenna-direction model, which this simulation does not have.
+
+**Alternative rejected:** Including `bearing_deg` and always setting it to 0. A fake
+value could later be read as real data.
+
+**Downside:** Fine search (step 3) will need bearing, so this struct will change.
+
+**In my words:**
+
+---
+
+## D7. `SimulatedBeacon` reads the drone's position through `const IVehicle&`
+
+**Decision:** The simulated receiver holds a const reference to the vehicle and the
+beacon's true position, and computes distance on each `read()`.
+
+**Why:** A real receiver is on the drone, so its reading depends on where the drone is.
+A const reference shows it only reads the vehicle and never commands it.
+
+**Alternative rejected:** Passing the position into `read(position)`. That changes the
+interface just for the simulation; a real receiver does not need to be told where it is.
+
+**Downside:** The vehicle must outlive the beacon, or the reference dangles.
+`main` creates the drone first to guarantee this.
+
+**In my words:**
+
+---
+
+## D8. The mission saves the vehicle position with each reading
+
+**Decision:** When `read()` returns a reading, the mission pairs it with
+`vehicle.state().position`.
+
+**Why:** The result must say *where* the signal was strongest, and only the mission
+knows both the reading and the position.
+
+**Alternative rejected:** Putting the position inside `BeaconReading`. A receiver
+measures signal; it does not know where it is.
+
+**Downside:** The position and the reading must be taken in the same tick, or they
+will not match.
+
+**In my words:**
+
+---
+
+## D9. The accuracy test measures horizontal distance
+
+**Decision:** The strongest-reading test checks horizontal distance to the beacon:
+at most half the strip spacing (20 m) plus one time step of travel (5 m/s x 0.1 s = 0.5 m).
+
+**Why:** The beacon is buried at ground level and the drone flies at 5 m, so the 3D
+distance can never be smaller than 5 m. The question is where to dig, which is a
+horizontal position.
+
+**Alternative rejected:** 3D distance. It would mix flight height into a ground
+position error.
+
+**Downside:** Needs a second distance function alongside the 3D one.
+
+**In my words:**
+
+---
+
+## D10. One feature branch per piece
+
+**Decision:** Each piece is built on its own branch from `main`, and Rohan merges it.
+
+**Why:** Small reviewable changes, and CI shows each piece is green before it lands.
+
+**Alternative rejected:** Committing straight to `main`. Quicker, but there is no review
+step and no history of each piece as its own change.
+
+**Downside:** A merge is needed before the next piece starts.
+
+**In my words:**

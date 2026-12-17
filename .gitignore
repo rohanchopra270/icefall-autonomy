@@ -1,0 +1,9 @@
+# CMake build output
+build/
+cmake-build-*/
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
