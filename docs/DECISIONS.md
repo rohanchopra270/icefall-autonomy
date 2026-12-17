@@ -173,3 +173,39 @@ step and no history of each piece as its own change.
 **Downside:** A merge is needed before the next piece starts.
 
 **In my words:**
+
+---
+
+## D11. Distance is a free function, and `LocalPosition` is plain data
+
+**Decision:** `distance_m(a, b)` and `horizontalDistance_m(a, b)` are free functions;
+`LocalPosition` is a struct with three public fields and no methods.
+
+**Why:** Distance is between two positions; neither one "owns" it, so `distance_m(a, b)`
+reads as symmetric. A plain struct can be built with `{east, north, up}` and has no
+hidden behaviour to explain.
+
+**Alternative rejected:** A member function `a.distanceTo(b)`, as in Java or C#. It works,
+but suggests `a` is special, and it would grow the struct into a class with no need.
+
+**Downside:** The functions are not listed "inside" the type, so a reader must find
+them in the header.
+
+**In my words:**
+
+---
+
+## D12. One static library shared by the tests and the simulator
+
+**Decision:** Engine code compiles into `icefall_core`; `icefall_tests` (and later
+`icefall_sim`) link to it.
+
+**Why:** The tests check exactly the code the simulator runs, and each source file is
+compiled once.
+
+**Alternative rejected:** Listing the `src/` files in each executable. Each file would
+be compiled twice, and the two lists could drift apart.
+
+**Downside:** One more CMake target to understand.
+
+**In my words:**
