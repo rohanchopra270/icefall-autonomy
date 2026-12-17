@@ -49,6 +49,7 @@ enable_testing()
 add_executable(icefall_tests
   tests/test_toolchain.cpp
   tests/test_local_position.cpp
+  tests/test_config.cpp
 )
 target_compile_options(icefall_tests PRIVATE ${ICEFALL_WARNINGS})
 target_link_libraries(icefall_tests PRIVATE icefall_core GTest::gtest_main)
