@@ -300,3 +300,43 @@ that must be kept in step by hand, and the position is meaningless while the boo
 every read must check first (as `step()` does).
 
 **In my words:**
+
+---
+
+## D18. What the drone does at the end of the sweep depends on the outcome
+
+**Decision:** When the last waypoint is reached:
+- **Signal found** (at least one reading): fly to the position of the strongest reading,
+  at search height, and hover there. Never land.
+- **Nothing found:** return home.
+
+**Why:** A hovering drone marks the spot for rescuers and can still move or take a new
+task. Landing on debris risks the drone (unstable blocks, snow in the motors), and the
+rotor wash blows snow around the very spot where rescuers will probe and dig.
+With nothing found and only one strip set in step 2, there is nothing left to search,
+so going home is the safe end.
+
+**Alternative rejected:** Always holding wherever the sweep ends. Simplest, but after a
+find the drone would hover at the end of the last strip, which marks nothing; after no
+find it would hang over the debris for no reason.
+
+**Downside:** "Found" means any reading at all, with no threshold, and the drone hovers
+over the strongest *sample*, not a refined estimate. Step 3 adds a threshold and fine
+search. Hovering over the victim also puts the drone exactly where a rescue helicopter
+will want to be: step 3 must add a "clear the airspace" override that beats it.
+
+**In my words:**
+
+---
+
+## Open items for later steps
+
+Not decisions yet: each needs its own entry when its step starts.
+
+- **Step 3: give way to manned aircraft.** Helicopters and fixed-wing aircraft always
+  have priority. An override, above all others, must clear the airspace on operator
+  command, including when hovering over a find.
+- **Step 3: stop the sweep at a clear detection** instead of finishing every strip.
+- **Step 7: keep drones apart:** separate areas, separate transit heights, a
+  minimum-distance check, staggered launch and return.
+- **Step 7: no find means continue** with the next unsearched strip, if any.
