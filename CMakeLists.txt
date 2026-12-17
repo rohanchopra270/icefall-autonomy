@@ -35,14 +35,23 @@ FetchContent_Declare(
 set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
+# --- Engine code: one library, shared by the tests and (later) the simulator ---
+add_library(icefall_core STATIC
+  src/local_position.cpp
+)
+# PUBLIC: anything that links icefall_core can also #include "icefall/...".
+target_include_directories(icefall_core PUBLIC include)
+target_compile_options(icefall_core PRIVATE ${ICEFALL_WARNINGS})
+
 # --- Tests ---
 enable_testing()
 
 add_executable(icefall_tests
   tests/test_toolchain.cpp
+  tests/test_local_position.cpp
 )
 target_compile_options(icefall_tests PRIVATE ${ICEFALL_WARNINGS})
-target_link_libraries(icefall_tests PRIVATE GTest::gtest_main)
+target_link_libraries(icefall_tests PRIVATE icefall_core GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(icefall_tests)
