@@ -229,3 +229,37 @@ Longer names everywhere, and it only works if every library is just as careful.
 add a `using` line.
 
 **In my words:**
+
+---
+
+## D14. Settings live in a plain `Config` struct that is passed in, not in globals
+
+**Decision:** `Config` is a struct whose fields carry the agreed defaults. Code that
+needs a setting is given a `Config` (or the one value it needs).
+
+**Why:** A test can make its own `Config`, change one field and run, with no shared
+state between tests. Every number that shapes a run is in one file.
+
+**Alternative rejected:** Global constants such as `constexpr double kSpeedMps = 5.0;`.
+Simple, but a test cannot change them, and the code rules forbid global variables.
+
+**Downside:** The config has to be passed down to whatever needs it.
+
+**In my words:**
+
+---
+
+## D15. The beacon's true position is not in `Config`
+
+**Decision:** `Config` holds only settings the search is allowed to know. Where the
+beacon really is gets set separately by `main` and by each test.
+
+**Why:** In real life the drone does not know where the victim is. Keeping that "truth"
+out of `Config` means the mission cannot accidentally read the answer.
+
+**Alternative rejected:** A `beacon_position` field in `Config`. Convenient, but any
+code holding the config could "cheat".
+
+**Downside:** `main` and tests set up the beacon position themselves.
+
+**In my words:**
