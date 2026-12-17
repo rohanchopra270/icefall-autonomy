@@ -30,6 +30,9 @@ JSON mission logs, or anything else from later steps.
 - `SearchMission`: knows only the two interfaces. `main` drives time: each tick it
   calls `drone.step(dt_s)` then `mission.update()`. The mission stores the vehicle
   position with each reading. **Rohan writes the strongest-reading logic.**
+- End of the sweep depends on the outcome (decision D18): if any reading was found,
+  the drone flies to the strongest-reading position and hovers there (never lands);
+  if nothing was found, it returns home.
 - `main.cpp`: creates the objects, runs the mission, prints the path and the result.
 - `Config` struct holds all defaults: field 200 m x 100 m, strip spacing 40 m,
   height 5 m, speed 5 m/s, beacon range 50 m, time step 0.1 s.
@@ -74,6 +77,21 @@ JSON mission logs, or anything else from later steps.
 - The mission's strongest reading is within half a strip spacing of the beacon
   (horizontal distance) plus one time step of travel.
 - With no beacon in range, the mission finishes and reports nothing found.
+- After a find, the drone ends hovering over the strongest-reading position;
+  after no find, it ends at home.
+
+## Must be raised at later steps (do not build now)
+Bring each item up with Rohan at the start of the step named, before any code.
+- **Step 3: give way to manned aircraft.** Rescue helicopters and fixed-wing
+  aircraft always have priority. Add an override, above every other one, that
+  clears the airspace (move away, descend or land in a safe spot) on operator
+  command. It must beat "hover over the victim": the helicopter is likely to be
+  coming to exactly that spot.
+- **Step 3: stop the sweep at a clear detection**, then fine search (spec).
+- **Step 7: keep drones apart.** Separate areas per drone, separate transit
+  heights, minimum-distance check, staggered launch and return.
+- **Step 7: no find means continue**, not return home: take the next unsearched
+  strip if one is left.
 
 ## Documents to keep updated
 - `CLAUDE.md`: these rules.

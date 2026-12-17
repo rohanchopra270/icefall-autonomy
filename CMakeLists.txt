@@ -38,6 +38,7 @@ FetchContent_MakeAvailable(googletest)
 # --- Engine code: one library, shared by the tests and (later) the simulator ---
 add_library(icefall_core STATIC
   src/local_position.cpp
+  src/simple_drone.cpp
 )
 # PUBLIC: anything that links icefall_core can also #include "icefall/...".
 target_include_directories(icefall_core PUBLIC include)
@@ -50,6 +51,7 @@ add_executable(icefall_tests
   tests/test_toolchain.cpp
   tests/test_local_position.cpp
   tests/test_config.cpp
+  tests/test_simple_drone.cpp
 )
 target_compile_options(icefall_tests PRIVATE ${ICEFALL_WARNINGS})
 target_link_libraries(icefall_tests PRIVATE icefall_core GTest::gtest_main)

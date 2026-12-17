@@ -57,6 +57,11 @@ Planned for step 2. `SearchMission` sees only the two interfaces.
 - **No antenna direction:** signal depends only on distance, and there is no bearing.
 - **Hard range cut-off:** full signal at 49.9 m, none at 50.1 m.
 - **One beacon, one drone, no battery, no lost link.**
+- **Empty sky:** no other drones, helicopters or fixed-wing aircraft, so the drone
+  never has to give way. A real one must always be ready to clear the airspace
+  (planned as a step 3 override; see CLAUDE.md).
+- **"Found" means any reading at all:** there is no detection threshold or
+  confirmation yet.
 
 ## Documents
 
